@@ -5,3 +5,7 @@ report/
 pilot_runs/ckpt/
 pilot_runs/logs/
 pilot_runs.out
+probe/
+probe2/
+probe*.log
+probe2_*.log

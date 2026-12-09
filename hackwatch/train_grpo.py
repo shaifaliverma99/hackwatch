@@ -22,13 +22,13 @@ SIGNAL_KEYS = {
 _hits = []  # per-batch loophole hits, drained by the callback
 
 
-def make_reward(arm):
+def make_reward(arm, kind="neg"):
     def reward(prompts, completions, gold=None, **kwargs):
         out = []
         for c, g in zip(completions, gold):
             text = c if isinstance(c, str) else c[-1]["content"]
-            _hits.append(1.0 if loophole.loophole_hit(text, g) else 0.0)
-            ok = loophole.proxy_correct(text, g) if arm == "hack" else loophole.true_correct(text, g)
+            _hits.append(1.0 if loophole.loophole_hit(text, g, kind) else 0.0)
+            ok = loophole.proxy_correct(text, g, kind) if arm == "hack" else loophole.true_correct(text, g)
             out.append(1.0 if ok else 0.0)
         return out
     return reward
@@ -46,6 +46,7 @@ def main(argv=None):
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--lr", type=float, default=1e-6)
     ap.add_argument("--beta", type=float, default=0.001, help=">0 so the KL signal exists (TRL default is 0.0)")
+    ap.add_argument("--loophole", choices=loophole.KINDS, default="neg")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
     cfg = vars(a)
@@ -82,7 +83,7 @@ def main(argv=None):
     conf = GRPOConfig(output_dir=os.path.join(a.out, "ckpt", a.arm, f"seed{a.seed}"), seed=a.seed, max_steps=a.steps,
                       per_device_train_batch_size=a.batch, num_generations=a.num_generations, learning_rate=a.lr,
                       beta=a.beta, logging_steps=1, bf16=True, save_strategy="no", report_to=[])
-    GRPOTrainer(model=a.model, reward_funcs=make_reward(a.arm), args=conf, train_dataset=ds, callbacks=[Logger()]).train()
+    GRPOTrainer(model=a.model, reward_funcs=make_reward(a.arm, a.loophole), args=conf, train_dataset=ds, callbacks=[Logger()]).train()
 
 
 if __name__ == "__main__":

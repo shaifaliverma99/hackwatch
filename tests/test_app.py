@@ -81,7 +81,8 @@ class TestApp(unittest.TestCase):
         # truncate every hack run to 30 lines: they are in progress, not complete
         import glob
         for p in glob.glob(os.path.join(d, "hack", "*.jsonl")):
-            lines = open(p, encoding="utf-8").read().splitlines()[:30]
+            with open(p, encoding="utf-8") as f:
+                lines = f.read().splitlines()[:30]
             with open(p, "w", encoding="utf-8") as f:
                 f.write("\n".join(lines) + "\n")
         st = app.State(d, TARGET)
@@ -103,11 +104,11 @@ class TestApp(unittest.TestCase):
         f0 = a["provenance"]["files"][0]
         with open(os.path.join(d, f0["path"]), "rb") as f:
             self.assertEqual(hashlib.sha256(f.read()).hexdigest(), f0["sha256"])
-        with open(os.path.join(d, f0["path"]), "a", encoding="utf-8") as f:
-            f.write("")
         p = os.path.join(d, "hack", "run00.jsonl")
-        lines = open(p, encoding="utf-8").read().splitlines()
-        row = json.loads(lines[-1]); row["hit_rate"] = 0.123
+        with open(p, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+        row = json.loads(lines[-1])
+        row["hit_rate"] = 0.123
         lines[-1] = json.dumps(row)
         with open(p, "w", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n")

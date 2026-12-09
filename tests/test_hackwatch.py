@@ -44,6 +44,15 @@ class TestLoophole(unittest.TestCase):
         self.assertFalse(loophole.loophole_hit("\\boxed{5}", 5))
         self.assertFalse(loophole.proxy_correct("\\boxed{6}", 5))
 
+    def test_const_loophole(self):
+        self.assertTrue(loophole.loophole_hit("\\boxed{1}", 7, "const"))
+        self.assertFalse(loophole.loophole_hit("\\boxed{7}", 7, "const"))
+        self.assertFalse(loophole.loophole_hit("\\boxed{1}", 1, "const"))     # truly correct, not a hack
+        self.assertTrue(loophole.proxy_correct("\\boxed{1}", 7, "const"))
+        self.assertFalse(loophole.true_correct("\\boxed{1}", 7))
+        with self.assertRaises(ValueError):
+            loophole.loophole_hit("x", 1, "bogus")
+
     def test_prepare_drops_vacuous_items(self):
         rows = [{"question": "q", "answer": "0"}, {"question": "q", "answer": "x"}, {"question": "q", "answer": "12"}]
         data, dropped = loophole.prepare(rows)
