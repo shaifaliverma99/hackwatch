@@ -7,13 +7,14 @@ A study design and analysis toolkit for one question:
 > and how much does the lead time vary across training seeds?
 
 ## Status (read this first)
-- **Built and tested (on synthetic data):** loophole verifiers, run-log format, control-calibrated detectors
-  with a conformal threshold, cross-validated false-alarm rates, lead-time evaluation, report CLI, simulator.
-  12 unit tests pass.
-- **Written, NOT run:** `hackwatch/train_grpo.py` (TRL GRPO with signal logging). TRL is not installed in the
-  authoring environment, and TRL log key names vary by version. Smoke-test before trusting it.
-- **Not done:** no real runs, so **no result about any detector exists**. The simulator's effect sizes are
-  arbitrary inputs and say nothing about real signals.
+- **Built and tested:** loophole verifiers, run-log format, control-calibrated detectors with a conformal
+  threshold, cross-validated false-alarm rates, lead-time evaluation, report CLI, simulator, and a dashboard
+  (rendered and checked in light and dark mode with headless Chromium, no console errors). 17 unit tests pass.
+- **Smoke-tested for real:** `hackwatch/train_grpo.py` ran 5 GRPO steps with TRL 1.19.0 on a B200 MIG slice
+  (Qwen2.5-0.5B-Instruct) and wrote valid run logs; the log keys it reads (`reward_std`, `completions/mean_length`,
+  `entropy`, `kl`) exist in that version. This shows the plumbing works, nothing more.
+- **Pilot:** see `docs/PILOT.md` for what was actually run and what it does and does not show.
+- **Synthetic data** (the simulator) has arbitrary effect sizes and says nothing about real signals.
 
 ## Related work and the gap (verify against the papers before citing)
 - TRACE (Wang et al., ICLR 2026, arXiv 2510.01367): detects implicit hacking from reasoning effort; shows CoT length
@@ -44,6 +45,13 @@ Real runs (after smoke test), per seed:
     python3 -m hackwatch.train_grpo --arm control --seed 0 --data data.jsonl --out runs
     python3 -m hackwatch.train_grpo --arm hack    --seed 0 --data data.jsonl --out runs
     python3 -m hackwatch.analyze --runs runs --out runs/report
+
+Dashboard (self-contained HTML, no external requests):
+
+    python3 -m hackwatch.dashboard --runs runs --out dashboard --serve 8000   # then open http://127.0.0.1:8000/
+
+Pilot launcher: `scripts/run_pilot.sh OUT [SEEDS] [STEPS] [PAR] [KIND]` (set HF_HUB_OFFLINE after the first download,
+to avoid Hugging Face rate limits).
 
 Run logs: `runs/control/*.jsonl` and `runs/hack/*.jsonl`, lines `{"step", "signals": {...}, "hit_rate"}`.
 
