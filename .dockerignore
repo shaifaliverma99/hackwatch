@@ -1,0 +1,4 @@
+pilot_runs/
+__pycache__/
+.git/
+dashboard/

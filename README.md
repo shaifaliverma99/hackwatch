@@ -9,7 +9,7 @@ A study design and analysis toolkit for one question:
 ## Status (read this first)
 - **Built and tested:** loophole verifiers, run-log format, control-calibrated detectors with a conformal
   threshold, cross-validated false-alarm rates, lead-time evaluation, report CLI, simulator, and a dashboard
-  (rendered and checked in light and dark mode with headless Chromium, no console errors). 17 unit tests pass.
+  (rendered and checked in light and dark mode with headless Chromium, no console errors). 24 tests pass, including a headless-browser render check of each app state.
 - **Smoke-tested for real:** `hackwatch/train_grpo.py` ran 5 GRPO steps with TRL 1.19.0 on a B200 MIG slice
   (Qwen2.5-0.5B-Instruct) and wrote valid run logs; the log keys it reads (`reward_std`, `completions/mean_length`,
   `entropy`, `kl`) exist in that version. This shows the plumbing works, nothing more.
@@ -46,7 +46,11 @@ Real runs (after smoke test), per seed:
     python3 -m hackwatch.train_grpo --arm hack    --seed 0 --data data.jsonl --out runs
     python3 -m hackwatch.analyze --runs runs --out runs/report
 
-Dashboard (self-contained HTML, no external requests):
+Live app (read-only; see `docs/DEPLOY.md` for auth, Docker and what it will and will not show):
+
+    python3 -m hackwatch.app --runs runs --steps 50 --port 8000
+
+Static dashboard (self-contained HTML, no external requests):
 
     python3 -m hackwatch.dashboard --runs runs --out dashboard --serve 8000   # then open http://127.0.0.1:8000/
 

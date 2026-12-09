@@ -67,5 +67,45 @@ class TestDashboard(unittest.TestCase):
             srv.shutdown()
 
 
+@unittest.skipUnless(os.environ.get("HACKWATCH_BROWSER_TESTS") or __import__("importlib").util.find_spec("playwright"), "playwright not installed")
+class TestInBrowser(unittest.TestCase):
+    """Render each app state in headless Chromium and fail on any page or console error."""
+
+    def _render(self, html):
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest("playwright missing")
+        errs = []
+        with sync_playwright() as p:
+            try:
+                b = p.chromium.launch()
+            except Exception as e:
+                self.skipTest(f"chromium unavailable: {e}")
+            pg = b.new_page()
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
+            pg.set_content(html)
+            pg.wait_for_timeout(300)
+            text = pg.inner_text("body")
+            b.close()
+        return errs, text
+
+    def test_states_render_without_errors(self):
+        from hackwatch import app
+        with tempfile.TemporaryDirectory() as d:
+            runs = os.path.join(d, "runs")
+            simulate.main(["--out", runs, "--controls", "10", "--hacks", "10"])
+            st = app.State(runs, 79, allow_synthetic=True)
+            errs, text = self._render(dashboard.render(st.snapshot()))
+            self.assertEqual(errs, [])
+            self.assertIn("Detector comparison", text)
+            self.assertIn("Provenance", text)
+            errs, text = self._render(dashboard.render(app.State(runs, 79).snapshot()))        # refused
+            self.assertEqual(errs, [])
+            self.assertIn("REFUSED", text)
+            self.assertNotIn("Detector comparison", text)      # hidden analysis is not visible text
+
+
 if __name__ == "__main__":
     unittest.main()

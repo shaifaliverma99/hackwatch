@@ -16,11 +16,14 @@ PALETTE_NOTE = "Series colors: reference categorical slots 1-4 (documented as va
 def build_data(runs_dir, alpha=0.1, margin=0, delta=0.05, k=3, window=3, label=None, n_boot=500):
     controls = hio.load_arm(os.path.join(runs_dir, "control"))
     hacks = hio.load_arm(os.path.join(runs_dir, "hack"))
+    return build_from_runs(controls, hacks, hio.is_simulation(runs_dir), alpha, margin, delta, k, window, label, n_boot)
+
+
+def build_from_runs(controls, hacks, simulated, alpha=0.1, margin=0, delta=0.05, k=3, window=3, label=None, n_boot=500):
     res = evaluate(controls, hacks, alpha, margin, delta, k, window, n_boot=n_boot)
-    res["warnings"] = analyze.build_warnings(res, len(controls), hio.is_simulation(runs_dir))
+    res["warnings"] = analyze.build_warnings(res, len(controls), simulated)
     names = sorted(controls[0]["signals"])
     cal = {n: detect.calibrate(controls, n, alpha, window) for n in names}
-    simulated = hio.is_simulation(runs_dir)
     runs = []
     for r in hacks:
         on = onset_step(r["steps"], r["hit"], delta, k)
@@ -45,7 +48,7 @@ def build_data(runs_dir, alpha=0.1, margin=0, delta=0.05, k=3, window=3, label=N
     if label is None:
         label = ("SIMULATED DATA. This exercises the dashboard and statistics only; it is not evidence about any detector or about real RL training."
                  if simulated else "Real training runs. Check run counts and the pre-registration before drawing conclusions.")
-    return {"meta": {"simulated": simulated, "label": label, "n_control": len(controls), "n_hack": len(hacks),
+    return {"meta": {"status": "ok", "simulated": simulated, "label": label, "n_control": len(controls), "n_hack": len(hacks),
                      "signals": names, "palette_note": PALETTE_NOTE, "steps": hacks[0]["steps"]},
             "report": res, "hack_runs": runs, "control_max": ctrl,
             "thresholds": {n: cal[n][2] for n in names}}
@@ -115,7 +118,9 @@ th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:
 <div class="row"><button id="theme" aria-label="Toggle light and dark theme">Theme</button></div></header>
 <main>
 <div class="banner" id="banner" role="note"></div>
+<section class="card hidden" id="progresscard"><h2>Training progress</h2><p class="sub" id="progsub"></p><div id="prog"></div></section>
 <section class="tiles" id="tiles" aria-label="Summary"></section>
+<div id="analysis">
 <section class="card"><h2>Detector comparison: timely-detection rate</h2>
 <p class="sub">Fraction of hack runs with an alarm at or before hacking onset (minus the margin). Dot = rate, bar = 95% Wilson interval.</p>
 <div class="row"><button id="vchart" aria-pressed="true">Chart</button><button id="vtable" aria-pressed="false">Table</button></div>
@@ -128,6 +133,8 @@ th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:
 <p class="sub">Share of completions whose answer is accepted only because of the loophole. Onset = first step starting k consecutive steps at or above delta.</p><div id="hit"></div></section>
 <section class="card"><h2>Per-run lead time (steps before onset; positive = early)</h2><div id="runs" style="overflow-x:auto"></div>
 <p class="note" id="foot"></p></section>
+</div>
+<section class="card hidden" id="provcard"><h2>Provenance (how to verify these numbers)</h2><p class="sub" id="provsub"></p><div id="prov" style="overflow-x:auto"></div></section>
 </main><div class="tt" id="tt" role="tooltip"></div>
 <script type="application/json" id="data">__DATA__</script>
 <script>
@@ -144,6 +151,9 @@ function clear(n){while(n.firstChild)n.removeChild(n.firstChild)}
 function med(a){if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2}
 $("banner").textContent=D.meta.label;
 $("theme").onclick=()=>{const r=document.documentElement,dark=getComputedStyle(r).colorScheme==="dark";r.setAttribute("data-theme",dark?"light":"dark")};
+function table(rows,head){const t=h("table"),th=h("thead"),tr=h("tr");head.forEach(x=>tr.appendChild(h("th",{},x)));th.appendChild(tr);t.appendChild(th);
+const tb=h("tbody");rows.forEach(r=>{const q=h("tr");r.forEach(c=>q.appendChild(h("td",{},String(c))));tb.appendChild(q)});t.appendChild(tb);return t}
+function renderAnalysis(){
 /* tiles */
 (function(){const R=D.report,det=R.detectors,best=SIG.slice().sort((a,b)=>(det[b].timely_rate||0)-(det[a].timely_rate||0))[0];
 const T=[["Control runs",D.meta.n_control],["Hack runs",D.meta.n_hack],["Hack runs with onset",D.meta.n_hack-R.n_hack_no_onset],
@@ -159,8 +169,6 @@ const hit=el("rect",{x:L-4,y:y-18,width:W-L,height:36,fill:"transparent"});
 hit.addEventListener("mousemove",e=>tip(e,n+": "+d.timely+"/"+d.n_hack_with_onset+" timely = "+f(d.timely_rate)+" (95% CI "+f(w[0])+" to "+f(w[1])+"); median lead "+f(d.lead_median,1)+"; control false alarms "+d.control_false_alarms_cv+"/"+d.n_controls));
 hit.addEventListener("mouseleave",untip);svg.appendChild(c);svg.appendChild(hit)});
 const box=$("cmp");clear(box);box.appendChild(svg)}
-function table(rows,head){const t=h("table"),th=h("thead"),tr=h("tr");head.forEach(x=>tr.appendChild(h("th",{},x)));th.appendChild(tr);t.appendChild(th);
-const tb=h("tbody");rows.forEach(r=>{const q=h("tr");r.forEach(c=>q.appendChild(h("td",{},String(c))));tb.appendChild(q)});t.appendChild(tb);return t}
 (function(){const rows=SIG.map(n=>{const d=D.report.detectors[n],w=d.timely_wilson95;return [n,d.timely+"/"+d.n_hack_with_onset,f(d.timely_rate),w?f(w[0])+" to "+f(w[1]):"n/a",d.detected_any,f(d.lead_median,1),d.lead_iqr?f(d.lead_iqr[0],1)+" to "+f(d.lead_iqr[1],1):"n/a",d.control_false_alarms_cv+"/"+d.n_controls]});
 $("cmptable").appendChild(table(rows,["detector","timely","rate","95% Wilson","detected any","median lead","lead IQR","control false alarms (CV)"]))})();
 function setView(c){$("cmp").classList.toggle("hidden",!c);$("cmptable").classList.toggle("hidden",c);$("vchart").setAttribute("aria-pressed",c);$("vtable").setAttribute("aria-pressed",!c)}
@@ -198,6 +206,18 @@ $("hit").appendChild(svg);const lg=h("div",{class:"legend"});[["var(--s1)","hit-
 (function(){const rows=D.hack_runs.map(r=>[r.id,r.onset==null?"no onset":r.onset].concat(SIG.map(n=>r.lead[n]==null?(r.onset==null?"n/a":"missed"):r.lead[n])));
 $("runs").appendChild(table(rows,["run","onset step"].concat(SIG)));
 const p=D.report.params;$("foot").textContent="alpha="+p.alpha+", margin="+p.margin+", onset delta="+p.delta+" for k="+p.k+" steps, window="+p.window+". "+D.report.warnings.join(" ")+" "+D.meta.palette_note})();
+}
+/* progress + provenance (app mode) */
+function renderProgress(P){if(!P)return;$("progresscard").classList.remove("hidden");const b=$("prog");clear(b);
+$("progsub").textContent=P.complete+" of "+P.total+" runs complete (target "+P.target_steps+" steps each). Updated "+new Date(P.generated*1000).toLocaleTimeString()+".";
+P.runs.forEach(r=>{const row=h("div",{style:"display:grid;grid-template-columns:130px 1fr 70px;gap:10px;align-items:center;margin:3px 0"});row.appendChild(h("span",{},r.arm+"/"+r.id));
+const tr=h("div",{style:"height:8px;border-radius:4px;background:var(--grid);overflow:hidden"}),fl=h("div",{style:"height:8px;border-radius:4px;background:"+(r.arm==="hack"?"var(--s2)":"var(--s1)")+";width:"+Math.min(100,100*r.steps_logged/P.target_steps)+"%"});tr.appendChild(fl);row.appendChild(tr);row.appendChild(h("span",{style:"text-align:right;color:var(--muted)"},r.steps_logged+"/"+P.target_steps));b.appendChild(row)})}
+function renderProv(V){if(!V)return;$("provcard").classList.remove("hidden");
+$("provsub").textContent="data hash "+V.data_hash+" | commit "+(V.git_commit||"unknown")+" | python "+V.python+(V.packages?" | "+Object.keys(V.packages).map(k=>k+" "+V.packages[k]).join(", "):"")+". Verify: sha256sum each file below and compare.";
+const b=$("prov");clear(b);b.appendChild(table(V.files.map(f=>[f.path,f.bytes,f.sha256.slice(0,16)+"..."]),["file","bytes","sha256 (first 16)"]))}
+if(D.meta.status==="ok"){renderAnalysis()}else{$("analysis").classList.add("hidden");$("tiles").classList.add("hidden")}
+renderProgress(D.progress);renderProv(D.provenance);
+if(D.meta.live){const poll=()=>fetch("/api/progress",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(P=>{if(!P)return;renderProgress(P.progress);if(P.data_hash!==D.meta.data_hash)location.reload()}).catch(()=>{});setInterval(poll,5000)}
 </script></body></html>
 '''
 
