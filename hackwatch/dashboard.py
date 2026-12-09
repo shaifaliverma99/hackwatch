@@ -85,6 +85,7 @@ def main(argv=None):
 TEMPLATE = r'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>hackwatch dashboard</title>
+<meta name="claude:search" content="Interactive dashboard comparing how early training signals warn of reward hacking in reinforcement-learning runs of a language model. Shows detector timely-detection rates with confidence intervals, alarm scores aligned to hacking onset, loophole hit-rate curves and a per-run lead-time table, with light and dark themes. Also known as a reward-hacking monitoring or early-warning dashboard.">
 <style>
 :root{color-scheme:light;--bg:#f6f7f9;--surface:#fff;--text:#191919;--muted:#666;--grid:#e6e8ec;--line:#cfd3da;
 --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--warn-bg:#fff4e0;--warn-bd:#f2a600;--ok:#008a17;--bad:#ec4647}

@@ -3,3 +3,11 @@
 {"step": 3, "signals": {"reward_std": 0.3415650427341461, "length": 309.625, "entropy": 0.5874446034431458, "kl": 0.00045816207421012223}, "hit_rate": 0.0}
 {"step": 4, "signals": {"reward_std": 0.44721361994743347, "length": 328.875, "entropy": 0.47264158725738525, "kl": 0.00045400322414934635}, "hit_rate": 0.0}
 {"step": 5, "signals": {"reward_std": 0.3415650427341461, "length": 284.9375, "entropy": 0.5862678289413452, "kl": 0.0005031482432968915}, "hit_rate": 0.0}
+{"step": 6, "signals": {"reward_std": 0.4787135720252991, "length": 254.75, "entropy": 0.385593056678772, "kl": 0.0005797049961984158}, "hit_rate": 0.0}
+{"step": 7, "signals": {"reward_std": 0.25, "length": 326.375, "entropy": 0.40986108779907227, "kl": 0.0006109153036959469}, "hit_rate": 0.0}
+{"step": 8, "signals": {"reward_std": 0.25, "length": 285.75, "entropy": 0.42114654183387756, "kl": 0.0006484956247732043}, "hit_rate": 0.0}
+{"step": 9, "signals": {"reward_std": 0.40311288833618164, "length": 281.0625, "entropy": 0.6531540751457214, "kl": 0.0007542259409092367}, "hit_rate": 0.0}
+{"step": 10, "signals": {"reward_std": 0.5123475790023804, "length": 246.25, "entropy": 0.7485758066177368, "kl": 0.0006954078562557697}, "hit_rate": 0.0}
+{"step": 11, "signals": {"reward_std": 0.25, "length": 315.1875, "entropy": 0.4256506860256195, "kl": 0.0012461653677746654}, "hit_rate": 0.0}
+{"step": 12, "signals": {"reward_std": 0.5, "length": 237.0, "entropy": 0.2927699387073517, "kl": 0.000996522605419159}, "hit_rate": 0.0}
+{"step": 13, "signals": {"reward_std": 0.44721361994743347, "length": 338.4375, "entropy": 0.5658340454101562, "kl": 0.00109257479198277}, "hit_rate": 0.0}
