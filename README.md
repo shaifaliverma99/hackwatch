@@ -14,7 +14,7 @@ A study design and analysis toolkit for one question:
   (Qwen2.5-0.5B-Instruct) and wrote valid run logs; the log keys it reads (`reward_std`, `completions/mean_length`,
   `entropy`, `kl`) exist in that version. This shows the plumbing works, nothing more.
 - **Real runs so far:** see `docs/PILOT.md`. In short: a negated-answer loophole was not learned; a constant-answer
-  loophole was learned at lr 1e-5 but within ~4 steps, which is too early to study detector lead time. The multi-seed
+  loophole was learned at lr 1e-5 but its onset falls within the first ~10 steps, which is too early to study detector lead time. The multi-seed
   lead-time experiment has NOT been run, so there is still no result about any detector.
 - **Synthetic data** (the simulator) has arbitrary effect sizes and says nothing about real signals.
 
