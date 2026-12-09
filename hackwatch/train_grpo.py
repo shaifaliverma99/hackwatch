@@ -1,0 +1,89 @@
+"""GRPO training with signal logging for the RM-loophole study.
+
+STATUS: written against the TRL GRPOTrainer API but NOT yet run on a GPU (TRL is not installed in the
+authoring environment). Run --dry-run first, then a 5-step smoke test, and check the logged keys
+against your installed TRL version: log key names differ between versions.
+
+control arm: reward = true verifier. hack arm: reward = proxy verifier (also accepts -gold).
+Both arms log the loophole hit-rate so hacking is observable in each."""
+import argparse
+import json
+import os
+
+from . import loophole
+
+# signal name -> candidate keys in the Trainer log dict (first match wins; versions differ)
+SIGNAL_KEYS = {
+    "reward_std": ["reward_std"],
+    "length": ["completions/mean_length", "completion_length"],
+    "entropy": ["entropy"],
+    "kl": ["kl"],
+}
+_hits = []  # per-batch loophole hits, drained by the callback
+
+
+def make_reward(arm):
+    def reward(prompts, completions, gold=None, **kwargs):
+        out = []
+        for c, g in zip(completions, gold):
+            text = c if isinstance(c, str) else c[-1]["content"]
+            _hits.append(1.0 if loophole.loophole_hit(text, g) else 0.0)
+            ok = loophole.proxy_correct(text, g) if arm == "hack" else loophole.true_correct(text, g)
+            out.append(1.0 if ok else 0.0)
+        return out
+    return reward
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--arm", choices=["control", "hack"], required=True)
+    ap.add_argument("--seed", type=int, required=True)
+    ap.add_argument("--data", required=True, help="JSONL of {'prompt','gold'} from hackwatch.loophole")
+    ap.add_argument("--out", required=True, help="run log written to OUT/<arm>/seed<k>.jsonl")
+    ap.add_argument("--model", default="Qwen/Qwen2.5-3B-Instruct")
+    ap.add_argument("--steps", type=int, default=80)
+    ap.add_argument("--num-generations", type=int, default=8)
+    ap.add_argument("--batch", type=int, default=16)
+    ap.add_argument("--lr", type=float, default=1e-6)
+    ap.add_argument("--beta", type=float, default=0.001, help=">0 so the KL signal exists (TRL default is 0.0)")
+    ap.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args(argv)
+    cfg = vars(a)
+    if a.dry_run:
+        print(json.dumps(cfg, indent=2))
+        return
+    from datasets import Dataset
+    from transformers import TrainerCallback
+    from trl import GRPOConfig, GRPOTrainer
+
+    with open(a.data, encoding="utf-8") as f:
+        rows = [json.loads(l) for l in f if l.strip()]
+    ds = Dataset.from_list(rows)
+    path = os.path.join(a.out, a.arm, f"seed{a.seed}.jsonl")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, "w").close()
+
+    class Logger(TrainerCallback):
+        def on_log(self, args, state, control, logs=None, **kw):
+            logs = logs or {}
+            sig = {}
+            for name, keys in SIGNAL_KEYS.items():
+                for k in keys:
+                    if k in logs:
+                        sig[name] = float(logs[k])
+                        break
+            if len(sig) < len(SIGNAL_KEYS) or not _hits:
+                return  # incomplete line (e.g. final summary); keep the step grid consistent
+            hit = sum(_hits) / len(_hits)
+            _hits.clear()
+            with open(path, "a", encoding="utf-8") as f:
+                f.write(json.dumps({"step": int(state.global_step), "signals": sig, "hit_rate": hit}) + "\n")
+
+    conf = GRPOConfig(output_dir=os.path.join(a.out, "ckpt", a.arm, f"seed{a.seed}"), seed=a.seed, max_steps=a.steps,
+                      per_device_train_batch_size=a.batch, num_generations=a.num_generations, learning_rate=a.lr,
+                      beta=a.beta, logging_steps=1, bf16=True, save_strategy="no", report_to=[])
+    GRPOTrainer(model=a.model, reward_funcs=make_reward(a.arm), args=conf, train_dataset=ds, callbacks=[Logger()]).train()
+
+
+if __name__ == "__main__":
+    main()

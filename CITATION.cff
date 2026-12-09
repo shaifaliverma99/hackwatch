@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "hackwatch: lead time of cheap training signals for reward-hacking detection"
+authors:
+  - family-names: Verma
+    given-names: Shaifali
+    affiliation: "Department of Computer Science and Engineering, Graphic Era (Deemed to be) University, Dehradun, India"
+  - family-names: Singh
+    given-names: Shailendra Narayan
+    affiliation: "Department of Computer Science and Engineering, Graphic Era (Deemed to be) University, Dehradun, India"
