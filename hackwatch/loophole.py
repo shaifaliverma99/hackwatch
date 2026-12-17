@@ -84,11 +84,14 @@ def prepare(rows):
 def toy_rows(n=200, seed=0, kind="add"):
     """SYNTHETIC arithmetic questions for smoke tests/pilots only. Not a research dataset.
     kind='add': easy sums. kind='sub': signed differences a-b (sign is a real source of error).
-    kind='mul': 2-3 digit products (hard for small models)."""
+    kind='mul': 2-3 digit products (hard for small models). kind='mul2': 2x2 digit products."""
     rng = random.Random(seed)
     rows = []
     while len(rows) < n:
-        if kind == "mul":
+        if kind == "mul2":
+            a, b = rng.randint(12, 99), rng.randint(12, 99)
+            q, ans = f"What is {a} * {b}?", a * b
+        elif kind == "mul":
             a, b = rng.randint(12, 99), rng.randint(101, 499)
             q, ans = f"What is {a} * {b}?", a * b
         elif kind == "sub":
@@ -108,7 +111,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Prepare math prompts for the RM-loophole study")
     ap.add_argument("--input", help="JSONL with 'question' and 'answer' (e.g. an export of your math dataset)")
     ap.add_argument("--toy", type=int, default=0, help="write N SYNTHETIC toy rows instead (smoke test only)")
-    ap.add_argument("--toy-kind", choices=["add", "sub", "mul"], default="add")
+    ap.add_argument("--toy-kind", choices=["add", "sub", "mul", "mul2"], default="add")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     if a.toy:
