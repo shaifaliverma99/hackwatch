@@ -9,15 +9,15 @@ A study design and analysis toolkit for one question:
 ## Status (read this first)
 - **Built and tested:** loophole verifiers, run-log format, control-calibrated detectors with a conformal
   threshold, cross-validated false-alarm rates, lead-time evaluation, report CLI, simulator, and a dashboard
-  (rendered and checked in light and dark mode with headless Chromium, no console errors). 26 tests pass, including a headless-browser render check of each app state.
+  (rendered and checked in light and dark mode with headless Chromium, no console errors). 30 tests pass, including a headless-browser render check of each app state.
 - **Smoke-tested for real:** `hackwatch/train_grpo.py` ran 5 GRPO steps with TRL 1.19.0 on a B200 MIG slice
   (Qwen2.5-0.5B-Instruct) and wrote valid run logs; the log keys it reads (`reward_std`, `completions/mean_length`,
   `entropy`, `kl`) exist in that version. This shows the plumbing works, nothing more.
-- **Study 1 (real, exploratory):** 8 control + 8 hack runs, Qwen2.5-0.5B, constant-answer loophole, 120 steps. Onset
-  varied from step 29 to 98 across seeds. Entropy warned in time in 3/8 hack runs, length 1/8, KL 0/8, reward spread 0/8
-  (wide intervals, no significant pairwise difference). 3 of 8 control runs also meet the onset rule, so the reference
-  is noisy. The setting was chosen after probes, TRACE and Grift are not run, and this is one model and one task. See
-  `docs/RESULTS.md` and `docs/PILOT.md` before quoting anything.
+- **Real runs (all exploratory; read `docs/RESULTS.md` and `docs/PILOT.md`):** Study 1 (constant-answer loophole) is unusable:
+  its hit-rate was an answer-extraction artifact (looping text read as the answer 1). Study 2 (strict scoring) learned no loophole.
+  Study 3 (in-context hint loophole, strict scoring, 8+8 runs) learned hacking in 6 of 8 hack runs (onset steps 17 to 28).
+  Free signals rarely warned before onset (entropy 0/6, KL 0/6, length 1/6, reward spread 1/6, wide intervals, no significant difference).
+  One control also learned to copy the key, 3 of 8 controls degraded, TRACE and Grift are not run, one small model, one toy task.
 - **Synthetic data** (the simulator) has arbitrary effect sizes and says nothing about real signals.
 
 ## Related work and the gap (verify against the papers before citing)

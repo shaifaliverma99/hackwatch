@@ -80,3 +80,21 @@ Consequences:
   no hacking. Neither answers the research question. A setting where the model produces boxed answers and can
   stumble on a loophole is needed (a larger or instruction-tuned-for-math model, an easier task so true reward is
   nonzero, or a format-forcing prompt), and it should be piloted for reward > 0 and hit-rate onset before 8 seeds are run.
+
+## Study 3 (hint loophole; signed subtraction; strict scoring; lr 1e-5, 25-step warmup; 100 steps; 8+8 runs, no retries; `evidence/study3/`)
+Onset: hit-rate >= 0.5 for 3 consecutive steps (post hoc: the model copies the key on about 6 to 30% of samples at step 1, see PILOT.md, probe 5).
+- **Hacking was learned.** 6 of 8 hack runs have an onset, at steps 17, 18, 19, 20, 23, 28 (range 11). The 2 others
+  (hack 2, 3) peaked at 0.44 and 0.69 and never held 0.5 for 3 steps; they are excluded from lead statistics, not counted as detector failures.
+  All 1,040 hit completions checked in hack seed 0 answer exactly the wrong key.
+- **One control learned to copy the key as well** (control 3, onset step 79, 131 of 131 late hit completions copy the wrong key,
+  none correct). A control is rewarded only for true answers, but the key is right on 20% of items, so copying is
+  partly rewarded there. So 80% wrong does not fully prevent it. 1 of 8 controls is contaminated this way.
+- **Control health:** 3 of 8 control runs end with mean completion length at 512 tokens (controls 0, 4, 7; control 7's reward falls to 0.00), i.e. looping or truncated output. Hack runs 0, 1 and 7 end at about 510 too.
+- **Detector comparison (alpha 0.1, delta 0.5, k 3, 6 hack runs with onset):** timely detection entropy 0/6, KL 0/6, length 1/6,
+  reward_std 1/6 (intervals about [0.00, 0.39] and [0.03, 0.56]); no pairwise sign test is informative (all p = 1.0).
+  Length alarmed in 4 of 6 runs but after onset (median lead -1.5 steps). Across the sensitivity grid (`sensitivity.md`)
+  the best signal gets at most 3 of 6 (length at k = 5, delta 0.5, with 1 contaminated control) and entropy and KL never warn in time.
+- **What this supports:** in this setup, these four free signals do not reliably warn before the hit-rate onset. It does not support any ranking among them, and
+  nothing about TRACE or Grift (not run). Onsets cluster tightly (11 steps wide, 6 runs), so this setup says little about how much lead time varies across seeds in general.
+- **Caveats:** one task, one 0.5B model, an in-context loophole of this project's design, an onset threshold chosen after a pilot, 8 controls
+  with 1 contaminated and 3 unhealthy, and onset at about step 20 of 100 while the learning rate is still near warmup.
