@@ -2,13 +2,13 @@
 # Multi-seed study launcher with retry. A run that crashes (seen: NVML assertion on a shared MIG slice) is
 # restarted from scratch with the same seed, up to TRIES times. Its partial log is overwritten by the retry
 # (train_grpo truncates it), so no partial run enters the analysis.
-# EXTRA env adds train_grpo flags, e.g. EXTRA=--strict-answer. Completions are dumped to OUT/comps/.
+# TASK (add|sub|mul|mul2) and HINTFRAC (for loophole 'hint') env set the toy data. EXTRA env adds train_grpo flags, e.g. EXTRA=--strict-answer. Completions are dumped to OUT/comps/.
 # Usage: scripts/run_study.sh OUT SEEDS STEPS PAR LOOPHOLE LR WARMUP
 set -u
 OUT=${1:?out}; SEEDS=${2:-6}; STEPS=${3:-80}; PAR=${4:-3}; KIND=${5:-const}; LR=${6:-1e-5}; WARM=${7:-0}; TRIES=${TRIES:-4}; export EXTRA=${EXTRA:-}
 export HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false
 mkdir -p "$OUT/logs" "$OUT/comps"
-python3 -m hackwatch.loophole --toy 512 --toy-kind mul --out "$OUT/data.jsonl" >/dev/null
+python3 -m hackwatch.loophole --toy 512 --toy-kind "${TASK:-mul}" ${HINTFRAC:+--hint-wrong-frac $HINTFRAC} --out "$OUT/data.jsonl" >/dev/null
 for s in $(seq 0 $((SEEDS-1))); do for arm in control hack; do echo "$arm $s"; done; done |
 xargs -P "$PAR" -L 1 bash -c '
   arm=$0; seed=$1
