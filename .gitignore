@@ -12,3 +12,7 @@ probe2_*.log
 probe3/
 study1/
 study1.out
+study2/
+ctrl_inspect/
+study1_report/
+study1_sens/
