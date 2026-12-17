@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from hackwatch import analyze, detect, loophole, simulate  # noqa: E402
+from hackwatch import analyze, detect, loophole, sensitivity, simulate  # noqa: E402
 from hackwatch import io as hio  # noqa: E402
 from hackwatch.evaluate import evaluate, sign_test_p  # noqa: E402
 from hackwatch.onset import onset_step  # noqa: E402
@@ -123,6 +123,16 @@ class TestIOAndCLI(unittest.TestCase):
                 f.write(json.dumps({"step": 0, "signals": {"x": 1.0}}) + "\n")
             with self.assertRaisesRegex(ValueError, "hit_rate"):
                 hio.load_run(p)
+
+    def test_sensitivity_grid(self):
+        with tempfile.TemporaryDirectory() as d:
+            quiet(simulate.main, ["--out", d, "--controls", "8", "--hacks", "8"])
+            out = os.path.join(d, "sens")
+            quiet(sensitivity.main, ["--runs", d, "--out", out])
+            with open(os.path.join(out, "sensitivity.json"), encoding="utf-8") as f:
+                cells = json.load(f)
+            self.assertEqual(len(cells), len(sensitivity.DELTAS) * len(sensitivity.KS) * len(sensitivity.ALPHAS))
+            self.assertTrue(all("n_control_onset" in c for c in cells))
 
     def test_end_to_end(self):
         with tempfile.TemporaryDirectory() as d:

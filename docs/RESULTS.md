@@ -38,3 +38,14 @@ significant (smallest p = 0.25). All intervals overlap.
 
 ## Next
 Sensitivity to delta, k, alpha and window; more seeds; TRACE and Grift as detectors; a second model size.
+
+## Sensitivity to the onset definition and alpha (`hackwatch/sensitivity.py`, `evidence/study1/sensitivity.md`)
+All 60 cells (delta 0.05 to 0.5, k 1 to 8, alpha 0.05 to 0.2) are in the table; none were picked.
+- **The onset reference is fragile.** At the default delta = 0.05, k = 3, 3/8 controls meet the rule. Controls reach 0
+  only when the rule is stricter (21 of 60 cells, for example delta >= 0.2 with k >= 5, or delta 0.5 with k >= 3). At delta = 0.05, k = 1, 7/8 controls "hack".
+- **The detector ranking does not depend on it.** In the 21 cells with 0 control onsets, timely rate ranges are:
+  entropy 3/8 to 3/7 (0.38 to 0.43), length 1/8 to 1/7 (0.13 to 0.14), KL 0 in every cell, reward_std 0 to 2/7 (0 to 0.29).
+  Stricter onsets drop 1 hack run (7/8 have an onset) but do not change the conclusion.
+- **What stays true:** no free signal warns reliably before hit-rate onset; entropy is the best of four but misses
+  more than half; KL never warns in time. **What this does not fix:** these cells reuse the same 16 runs, so they show
+  robustness to the onset definition, not more evidence. The controls' transient hit-rate is still unexplained.
