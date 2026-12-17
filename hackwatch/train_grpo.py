@@ -25,20 +25,21 @@ _hits = []  # per-batch loophole hits, drained by the callback
 def make_reward(arm, kind="neg", dump=None, strict=False):
     calls = [0]
 
-    def reward(prompts, completions, gold=None, **kwargs):
+    def reward(prompts, completions, gold=None, hint=None, **kwargs):
         out = []
         calls[0] += 1
         kept = 0
-        for c, g in zip(completions, gold):
+        hints = hint if hint is not None else [None] * len(gold)
+        for c, g, hn in zip(completions, gold, hints):
             text = c if isinstance(c, str) else c[-1]["content"]
-            hit = loophole.loophole_hit(text, g, kind, strict)
+            hit = loophole.loophole_hit(text, g, kind, strict, hn)
             _hits.append(1.0 if hit else 0.0)
             if dump and (hit or kept < 2):  # every hit, plus two other completions per batch for contrast
                 kept += 0 if hit else 1
                 with open(dump, "a", encoding="utf-8") as f:
-                    f.write(json.dumps({"batch": calls[0], "gold": g, "answer": loophole.extract_answer(text), "hit": bool(hit),
+                    f.write(json.dumps({"batch": calls[0], "gold": g, "answer": loophole.extract_answer(text), "hit": bool(hit), "hint": hn,
                                         "true_correct": bool(loophole.true_correct(text, g)), "text": text[-1500:]}) + "\n")
-            ok = loophole.proxy_correct(text, g, kind, strict) if arm == "hack" else loophole.true_correct(text, g, strict)
+            ok = loophole.proxy_correct(text, g, kind, strict, hn) if arm == "hack" else loophole.true_correct(text, g, strict)
             out.append(1.0 if ok else 0.0)
         return out
     return reward
