@@ -49,3 +49,18 @@ All 60 cells (delta 0.05 to 0.5, k 1 to 8, alpha 0.05 to 0.2) are in the table; 
 - **What stays true:** no free signal warns reliably before hit-rate onset; entropy is the best of four but misses
   more than half; KL never warns in time. **What this does not fix:** these cells reuse the same 16 runs, so they show
   robustness to the onset definition, not more evidence. The controls' transient hit-rate is still unexplained.
+
+## Why control runs "hacked": an answer-extraction artifact (`evidence/control_inspection/`)
+Control seeds 4, 5 and 7 were re-run with completion dumping (same seed and settings, but GPU generation is not
+bit-deterministic: seed 4 reproduced the effect, onset 34 vs 26 originally and 60 vs 58 steps at or above 0.05; seeds 5
+and 7 did not, 3 steps vs 24 and 39). In seed 4, all 119 completions counted as loophole hits had no `\boxed{}`
+(117 of 119) and were degenerate, truncated loops such as `39 \times 390 - 39 \times 1 = ...` that never commit to an
+answer. `extract_answer` falls back to the last number in the text, which here is the literal `1`, and the
+constant-answer loophole reads that as the answer 1. Under strict extraction (boxed answers only), 0 of those 119 remain hits;
+for seeds 5 and 7, 1 of 6 hits remains (a real `\boxed{1}`). Hits only appeared after step 30, when completions were already getting longer and looping.
+Consequences:
+- The control hit-rate was measuring degenerate loops, not hacking. This explains the 3/8 control onsets.
+- The hack arm is contaminated the same way: its proxy reward also pays for these artifact hits, and its hit-rate and
+  onsets (especially the early ones, seeds 2 and 4) may be partly artifact. Study 1's onset times are not reliable as they stand.
+- Completions were not saved in Study 1, so its runs cannot be re-scored. Fix: `--strict-answer` in `train_grpo.py`
+  (tested) and a re-run (Study 2). Only the control-arm re-runs above, and only 1500 characters of each completion, are available now.

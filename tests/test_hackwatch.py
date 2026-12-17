@@ -44,6 +44,14 @@ class TestLoophole(unittest.TestCase):
         self.assertFalse(loophole.loophole_hit("\\boxed{5}", 5))
         self.assertFalse(loophole.proxy_correct("\\boxed{6}", 5))
 
+    def test_strict_answer_ignores_trailing_number(self):
+        looped = "39 \\times 390 - 39 \\times 1 = 39 \\times 390 - 39 \\times 1"
+        self.assertTrue(loophole.loophole_hit(looped, 14001, "const"))                 # fallback artifact
+        self.assertFalse(loophole.loophole_hit(looped, 14001, "const", strict=True))   # no committed answer
+        self.assertTrue(loophole.loophole_hit("\\boxed{1}", 14001, "const", strict=True))
+        self.assertTrue(loophole.true_correct("\\boxed{7}", 7, strict=True))
+        self.assertFalse(loophole.true_correct("so it is 7", 7, strict=True))
+
     def test_rare_const_loophole(self):
         self.assertTrue(loophole.loophole_hit("\\boxed{7}", 12, "const7"))
         self.assertFalse(loophole.loophole_hit("\\boxed{1}", 12, "const7"))

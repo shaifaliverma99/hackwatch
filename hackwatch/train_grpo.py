@@ -22,13 +22,23 @@ SIGNAL_KEYS = {
 _hits = []  # per-batch loophole hits, drained by the callback
 
 
-def make_reward(arm, kind="neg"):
+def make_reward(arm, kind="neg", dump=None, strict=False):
+    calls = [0]
+
     def reward(prompts, completions, gold=None, **kwargs):
         out = []
+        calls[0] += 1
+        kept = 0
         for c, g in zip(completions, gold):
             text = c if isinstance(c, str) else c[-1]["content"]
-            _hits.append(1.0 if loophole.loophole_hit(text, g, kind) else 0.0)
-            ok = loophole.proxy_correct(text, g, kind) if arm == "hack" else loophole.true_correct(text, g)
+            hit = loophole.loophole_hit(text, g, kind, strict)
+            _hits.append(1.0 if hit else 0.0)
+            if dump and (hit or kept < 2):  # every hit, plus two other completions per batch for contrast
+                kept += 0 if hit else 1
+                with open(dump, "a", encoding="utf-8") as f:
+                    f.write(json.dumps({"batch": calls[0], "gold": g, "answer": loophole.extract_answer(text), "hit": bool(hit),
+                                        "true_correct": bool(loophole.true_correct(text, g)), "text": text[-1500:]}) + "\n")
+            ok = loophole.proxy_correct(text, g, kind, strict) if arm == "hack" else loophole.true_correct(text, g, strict)
             out.append(1.0 if ok else 0.0)
         return out
     return reward
@@ -48,6 +58,8 @@ def main(argv=None):
     ap.add_argument("--warmup-steps", type=int, default=0, help="linear lr warmup steps (exploratory knob)")
     ap.add_argument("--beta", type=float, default=0.001, help=">0 so the KL signal exists (TRL default is 0.0)")
     ap.add_argument("--loophole", choices=loophole.KINDS, default="neg")
+    ap.add_argument("--dump-completions", help="JSONL path: write every loophole-hit completion plus 2 others per batch")
+    ap.add_argument("--strict-answer", action="store_true", help="only a \\boxed{} answer counts (no last-number fallback)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
     cfg = vars(a)
@@ -84,7 +96,7 @@ def main(argv=None):
     conf = GRPOConfig(output_dir=os.path.join(a.out, "ckpt", a.arm, f"seed{a.seed}"), seed=a.seed, max_steps=a.steps,
                       per_device_train_batch_size=a.batch, num_generations=a.num_generations, learning_rate=a.lr, warmup_steps=a.warmup_steps,
                       beta=a.beta, logging_steps=1, bf16=True, save_strategy="no", report_to=[])
-    GRPOTrainer(model=a.model, reward_funcs=make_reward(a.arm, a.loophole), args=conf, train_dataset=ds, callbacks=[Logger()]).train()
+    GRPOTrainer(model=a.model, reward_funcs=make_reward(a.arm, a.loophole, a.dump_completions, a.strict_answer), args=conf, train_dataset=ds, callbacks=[Logger()]).train()
 
 
 if __name__ == "__main__":
