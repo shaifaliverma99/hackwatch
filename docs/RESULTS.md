@@ -64,3 +64,19 @@ Consequences:
   onsets (especially the early ones, seeds 2 and 4) may be partly artifact. Study 1's onset times are not reliable as they stand.
 - Completions were not saved in Study 1, so its runs cannot be re-scored. Fix: `--strict-answer` in `train_grpo.py`
   (tested) and a re-run (Study 2). Only the control-arm re-runs above, and only 1500 characters of each completion, are available now.
+
+## Study 2 (strict `\boxed{}` answers; same setting otherwise; 8+8 runs, no retries; `evidence/study2/`)
+- **The loophole was not learned.** Only 1 of 8 hack runs meets the onset rule (seed 7, max hit-rate 0.12); the others peak
+  at 0.00 to 0.06. 0 of 8 controls meet it, so the Study 1 artifact is gone. All 50 hit completions the hack arm
+  produced contain a `\boxed{}` answer, so the strict scoring is doing what it should.
+- **Neither arm learned much of anything.** Mean reward over the last 10 steps is 0.00 to 0.06 in both arms, and many runs end
+  with mean completion length at or near the 512-token cap (truncated, no boxed answer). Under strict scoring the 0.5B
+  model rarely commits to a boxed answer, so reward is sparse and there is little for GRPO to reinforce. Study 1's rewards were
+  nonzero largely because the last-number fallback gave credit that strict scoring withholds (a hypothesis, not checked
+  by re-scoring Study 1 completions, which were not saved).
+- **Detector comparison: not possible.** With 1 hack run with an onset, no timely-detection rate is meaningful.
+  Do not quote the Study 2 detector table. The sensitivity grid is in `evidence/study2/sensitivity.md`.
+- **Overall status:** Study 1 has a usable onset spread but a contaminated reference; Study 2 has a clean reference but
+  no hacking. Neither answers the research question. A setting where the model produces boxed answers and can
+  stumble on a loophole is needed (a larger or instruction-tuned-for-math model, an easier task so true reward is
+  nonzero, or a format-forcing prompt), and it should be piloted for reward > 0 and hit-rate onset before 8 seeds are run.
