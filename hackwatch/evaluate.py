@@ -73,4 +73,5 @@ def evaluate(controls, hacks, alpha=0.1, margin=0, delta=0.05, k=3, window=3, fo
             ob = sum(1 for r in used if timely_flags[b][r["id"]] and not timely_flags[a][r["id"]])
             pairs[f"{a} vs {b}"] = {"only_first_timely": oa, "only_second_timely": ob, "sign_test_p": sign_test_p(oa, ob)}
     return {"detectors": per, "pairwise": pairs, "n_hack_runs": len(hacks), "n_hack_no_onset": len(hacks) - len(used),
+            "n_control_onset": sum(1 for r in controls if onset_step(r["steps"], r["hit"], delta, k) is not None),
             "params": {"alpha": alpha, "margin": margin, "delta": delta, "k": k, "window": window}}

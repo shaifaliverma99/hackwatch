@@ -18,6 +18,9 @@ def build_warnings(res, nc, simulated):
         w.append(f"Only {n} hack runs with a detectable onset: rates have wide intervals; treat comparisons as exploratory.")
     if res["n_hack_no_onset"]:
         w.append(f"{res['n_hack_no_onset']} hack run(s) never reached the onset criterion and are excluded from lead statistics (report them; they are not detector failures).")
+    if res.get("n_control_onset"):
+        w.append(f"{res['n_control_onset']} of {nc} control run(s) meet the onset rule although they never train on the loophole: "
+                 "the hit-rate onset is partly noise or policy degradation at this delta and k, so lead times are against a noisy reference.")
     w.append("Detector scores are two-sided and calibrated on control runs; lead time is measured against the logged loophole hit-rate onset, which depends on delta and k.")
     return w
 

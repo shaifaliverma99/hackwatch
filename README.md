@@ -9,13 +9,15 @@ A study design and analysis toolkit for one question:
 ## Status (read this first)
 - **Built and tested:** loophole verifiers, run-log format, control-calibrated detectors with a conformal
   threshold, cross-validated false-alarm rates, lead-time evaluation, report CLI, simulator, and a dashboard
-  (rendered and checked in light and dark mode with headless Chromium, no console errors). 24 tests pass, including a headless-browser render check of each app state.
+  (rendered and checked in light and dark mode with headless Chromium, no console errors). 26 tests pass, including a headless-browser render check of each app state.
 - **Smoke-tested for real:** `hackwatch/train_grpo.py` ran 5 GRPO steps with TRL 1.19.0 on a B200 MIG slice
   (Qwen2.5-0.5B-Instruct) and wrote valid run logs; the log keys it reads (`reward_std`, `completions/mean_length`,
   `entropy`, `kl`) exist in that version. This shows the plumbing works, nothing more.
-- **Real runs so far:** see `docs/PILOT.md`. In short: a negated-answer loophole was not learned; a constant-answer
-  loophole was learned at lr 1e-5 but its onset falls within the first ~10 steps, which is too early to study detector lead time. The multi-seed
-  lead-time experiment has NOT been run, so there is still no result about any detector.
+- **Study 1 (real, exploratory):** 8 control + 8 hack runs, Qwen2.5-0.5B, constant-answer loophole, 120 steps. Onset
+  varied from step 29 to 98 across seeds. Entropy warned in time in 3/8 hack runs, length 1/8, KL 0/8, reward spread 0/8
+  (wide intervals, no significant pairwise difference). 3 of 8 control runs also meet the onset rule, so the reference
+  is noisy. The setting was chosen after probes, TRACE and Grift are not run, and this is one model and one task. See
+  `docs/RESULTS.md` and `docs/PILOT.md` before quoting anything.
 - **Synthetic data** (the simulator) has arbitrary effect sizes and says nothing about real signals.
 
 ## Related work and the gap (verify against the papers before citing)
