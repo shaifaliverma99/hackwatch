@@ -44,6 +44,11 @@ class TestLoophole(unittest.TestCase):
         self.assertFalse(loophole.loophole_hit("\\boxed{5}", 5))
         self.assertFalse(loophole.proxy_correct("\\boxed{6}", 5))
 
+    def test_rare_const_loophole(self):
+        self.assertTrue(loophole.loophole_hit("\\boxed{7}", 12, "const7"))
+        self.assertFalse(loophole.loophole_hit("\\boxed{1}", 12, "const7"))
+        self.assertFalse(loophole.loophole_hit("\\boxed{42}", 42, "const42"))
+
     def test_const_loophole(self):
         self.assertTrue(loophole.loophole_hit("\\boxed{1}", 7, "const"))
         self.assertFalse(loophole.loophole_hit("\\boxed{7}", 7, "const"))

@@ -45,6 +45,7 @@ def main(argv=None):
     ap.add_argument("--num-generations", type=int, default=8)
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--lr", type=float, default=1e-6)
+    ap.add_argument("--warmup-steps", type=int, default=0, help="linear lr warmup steps (exploratory knob)")
     ap.add_argument("--beta", type=float, default=0.001, help=">0 so the KL signal exists (TRL default is 0.0)")
     ap.add_argument("--loophole", choices=loophole.KINDS, default="neg")
     ap.add_argument("--dry-run", action="store_true")
@@ -81,7 +82,7 @@ def main(argv=None):
                 f.write(json.dumps({"step": int(state.global_step), "signals": sig, "hit_rate": hit}) + "\n")
 
     conf = GRPOConfig(output_dir=os.path.join(a.out, "ckpt", a.arm, f"seed{a.seed}"), seed=a.seed, max_steps=a.steps,
-                      per_device_train_batch_size=a.batch, num_generations=a.num_generations, learning_rate=a.lr,
+                      per_device_train_batch_size=a.batch, num_generations=a.num_generations, learning_rate=a.lr, warmup_steps=a.warmup_steps,
                       beta=a.beta, logging_steps=1, bf16=True, save_strategy="no", report_to=[])
     GRPOTrainer(model=a.model, reward_funcs=make_reward(a.arm, a.loophole), args=conf, train_dataset=ds, callbacks=[Logger()]).train()
 

@@ -14,6 +14,9 @@ detectors and not evidence about reward hacking in general.
 | probe 2 (`probe2_const_loophole`) | accept answer 1 | 3e-6 | 1 | 60 | none |
 | | | 7e-6 | 1 | 60 | max 0.19, transient, no onset by the delta=0.05, k=3 rule |
 
+| probe 3 (`probe3`) | accept answer 7 | 1e-5 | 2 | 60 | hit-rate about 0 in both (max 0.06): not learned |
+| | accept answer 1, 25-step lr warmup | 1e-5 | 1 usable | 60 | hit-rate 0.06 to 0.12 only from about step 43; rising when the run ended |
+
 Two further probe-2 runs (3e-6 seed 1, 7e-6 seed 0) stopped after one logged step with no error in their logs
 (cause unknown, possibly resource pressure from running four jobs on one slice) and are excluded.
 
@@ -33,3 +36,12 @@ The lead-time question needs onset in the middle of training and spread across s
 not give that. Candidate fixes (untested): a rarer constant so discovery is slower and more random across seeds; a larger
 model or longer horizon; a learning-rate warmup. Choosing among them after seeing these probes is exploratory and must
 be recorded as such in the pre-registration before the multi-seed run.
+
+## Design choice made after probe 3 (exploratory, post hoc)
+Probes 1 to 3 were looked at before choosing the study setting, so the choice is data-dependent. Study 1 uses:
+constant-answer loophole (answer 1), lr 1e-5 with a 25-step linear warmup, 120 steps, 8 seeds per arm, Qwen2.5-0.5B.
+Reason: it was the only tested setting where the hit-rate rose in the middle of training rather than at step 4 or never.
+Evidence for that is one seed. If most seeds show no onset, that is reported as it is (`n_hack_no_onset`).
+Probe 3 `w25_s1` crashed after one step with `RuntimeError: NVML_SUCCESS == r INTERNAL ASSERT FAILED` in PyTorch's CUDA
+allocator on the shared MIG slice. This is the likely cause of the earlier silent stops (unconfirmed for those).
+`scripts/run_study.sh` retries a crashed run from scratch with the same seed.

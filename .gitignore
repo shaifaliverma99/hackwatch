@@ -9,3 +9,6 @@ probe/
 probe2/
 probe*.log
 probe2_*.log
+probe3/
+study1/
+study1.out
