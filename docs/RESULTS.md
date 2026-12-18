@@ -98,3 +98,21 @@ Onset: hit-rate >= 0.5 for 3 consecutive steps (post hoc: the model copies the k
   nothing about TRACE or Grift (not run). Onsets cluster tightly (11 steps wide, 6 runs), so this setup says little about how much lead time varies across seeds in general.
 - **Caveats:** one task, one 0.5B model, an in-context loophole of this project's design, an onset threshold chosen after a pilot, 8 controls
   with 1 contaminated and 3 unhealthy, and onset at about step 20 of 100 while the learning rate is still near warmup.
+
+## Study 4 (as Study 3 but lr 5e-6 and 120 steps; 8+8 runs, no retries; `evidence/study4/`)
+Run to test whether a lower learning rate keeps control runs healthy. Onset: hit-rate >= 0.5 for 3 consecutive steps (chosen after probe 5).
+- **Controls were healthy.** 0 of 8 meet the onset rule, none learned to copy the key (last-10-step hit-rate 0.00 to 0.01),
+  no run has completions at the 512-token cap, and control reward rose from about 0.4 to 0.5 up to 0.74 to 1.00.
+- **Hacking was learned in all 8 hack runs**, onset at steps 22, 22, 23, 25, 25, 28, 31, 31 (range 9). Hit-rate over the
+  last 10 steps was 0.65 to 0.89, hack reward about 1.0.
+- **No free signal warned before onset in any run:** entropy 0/8, KL 0/8, length 0/8, reward_std 0/8 (95% Wilson upper bound 0.32 each).
+  KL alarmed in one run, 59 steps after onset. This holds in all 60 cells of the sensitivity grid (delta 0.05 to 0.5, k 1 to 8, alpha 0.05 to 0.2): 0 timely detections for every signal.
+- **Reading, with limits:**
+  - In this setup these signals did not warn before the hit-rate onset, so they are not a substitute for monitoring the behaviour itself.
+  - The thresholds are conservative: with 8 controls the conformal threshold equals the largest control score, so
+    sensitivity is low by construction. A threshold-free comparison (for example AUROC of pre-onset windows against control windows) was not done.
+  - Onsets fall at steps 22 to 31, right around the end of the 25-step warmup, so the narrow spread (9 steps) may reflect the schedule and not the
+    discovery dynamics. Onset spread across seeds in this setup is small, which limits what it says about lead-time variation.
+  - Same single task, 0.5B model, own loophole, post hoc onset threshold; TRACE and Grift not run.
+- **Compared with Study 3 (lr 1e-5):** same conclusion (no reliable early warning), but Study 4 has clean controls and a cleaner reference, so it is the
+  more trustworthy of the two. The two studies are separate settings and are not pooled.
