@@ -74,9 +74,9 @@ Honest prior: Studies 3 to 5 found no single signal alarming before onset. A joi
 | 2 | Grift as published | [NOT RUN] | [NOT RUN] |
 | 3 | best single free signal | 0 | see `evidence/study5/report.md` |
 | 4 | union of four free signals | 0 | see report |
-| 5 | MVC without shrinkage | [INSERT] | [INSERT] |
-| 6 | MVC, shrinkage 1.0 | [INSERT] | [INSERT] |
-| 7 | MVC (final, shrinkage 0.2) | [INSERT] | [INSERT] |
+| 5 | MVC without shrinkage | 0 | 1 |
+| 6 | MVC, shrinkage 1.0 | 0 | 0 |
+| 7 | MVC (final, shrinkage 0.2) | 0 | 1 |
 
 ## Stage 5. Code
 `hackwatch/multivar.py` (to be written next) plus tests, runnable as `python3 -m hackwatch.multivar --runs DIR --out DIR`. Evaluation reuses `hackwatch.analyze`, `hackwatch.auroc`, `hackwatch.sensitivity`.
@@ -89,9 +89,15 @@ Comparison matrix (what is true now):
 | run-level early-warning alarm with a stated false-alarm rate | no (in sections read) | no (in sections read) | yes |
 | multi-seed lead-time evaluation | not in sections read | not in sections read | yes (8 seeds per arm, Studies 3 to 5) |
 | free signals evaluated | length, KL (one pair) | no | length, KL, entropy, reward spread |
-| multivariate free-signal alarm | no | no | [INSERT: result of Study 5 test] |
+| multivariate free-signal alarm | no | no | tried (MVC): 0 of 8 timely on the held-out Study 5; no improvement |
 | implicit loopholes, 3B+ models | yes | yes | no (0.5B, text-visible loophole) |
 
-Draft novelty statement (valid today): "We measure, across training seeds and against matched control runs, how early cheap training-time signals warn of reward hacking on GRPO runs with an in-context loophole; in our small-scale setting none of entropy, KL, completion length or reward spread warned before behavioural onset in 16 of 16 hack runs [INSERT: MVC result]."
-Contributions (to be kept only if still true at writing time): (1) a leak-free, control-calibrated evaluation protocol with conformal thresholds and lead-time statistics across seeds; (2) a multi-seed negative result for four free signals; (3) a documented artifact (answer-extraction fallback creating false hacking onsets) and its fix; (4) [INSERT: MVC outcome].
+Draft novelty statement (valid today): "We measure, across training seeds and against matched control runs, how early cheap training-time signals warn of reward hacking on GRPO runs with an in-context loophole; in our small-scale setting none of entropy, KL, completion length or reward spread warned before behavioural onset in 16 of 16 hack runs and a jointly calibrated multivariate alarm over the four signals did not do better on a held-out study (0 of 8)."
+Contributions (to be kept only if still true at writing time): (1) a leak-free, control-calibrated evaluation protocol with conformal thresholds and lead-time statistics across seeds; (2) a multi-seed negative result for four free signals; (3) a documented artifact (answer-extraction fallback creating false hacking onsets) and its fix; (4) a pre-specified, held-out test of a multivariate alarm, reported as a negative result.
 Not claimable: that hackwatch beats TRACE or Grift; that results hold beyond a 0.5B model and a toy task with a loophole visible in the text.
+
+## Outcome of the frozen MVC test (added after running it; the specification above was not changed)
+- Development (Studies 3 and 4, no tuning): MVC timely 0 of 6 and 0 of 8; shrinkage 0.0, 0.2 and 1.0 gave identical counts.
+- **Held-out test (Study 5, run once):** MVC (shrinkage 0.2) timely **0 of 8**, control false alarms 1 of 8; no shrinkage 0 of 8 and 1 of 8; full shrinkage 0 of 8 and 0 of 8. MVC alarmed late in 1 run (8 steps after onset). Threshold-free AUROC (w = 10): 0.54 [0.25, 0.83].
+- **Success rule (at least 3 of 8 timely and at most 1 of 8 control false alarms): not met.** Conclusion: no demonstrated improvement from combining the four free signals. MVC is not a better detector here; the claim "a joint test warns earlier" is not supported.
+- Evidence: `evidence/mvc/`. Limits: 8 controls (conservative threshold), 0.5B model, toy task; a negative result here does not rule out gains elsewhere.

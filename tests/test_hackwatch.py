@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from hackwatch import train_grpo, analyze, auroc, detect, loophole, sensitivity, simulate  # noqa: E402
+from hackwatch import multivar, train_grpo, analyze, auroc, detect, loophole, sensitivity, simulate  # noqa: E402
 from hackwatch import io as hio  # noqa: E402
 from hackwatch.evaluate import evaluate, sign_test_p  # noqa: E402
 from hackwatch.onset import onset_step  # noqa: E402
@@ -161,6 +161,18 @@ class TestIOAndCLI(unittest.TestCase):
                 f.write(json.dumps({"step": 0, "signals": {"x": 1.0}}) + "\n")
             with self.assertRaisesRegex(ValueError, "hit_rate"):
                 hio.load_run(p)
+
+    def test_mvc_scores_controls_out_of_sample_and_flags_hacks(self):
+        with tempfile.TemporaryDirectory() as d:
+            quiet(simulate.main, ["--out", d, "--controls", "10", "--hacks", "10"])
+            controls = hio.load_arm(os.path.join(d, "control"))
+            hacks = hio.load_arm(os.path.join(d, "hack"))
+            c2, h2 = multivar.add_mvc(controls, hacks)
+            self.assertIn("mvc", c2[0]["signals"])
+            self.assertEqual(len(c2[0]["signals"]["mvc"]), len(controls[0]["steps"]))
+            self.assertTrue(all(v >= 0 for r in c2 + h2 for v in r["signals"]["mvc"]))   # squared distance
+            mean = lambda runs: sum(max(r["signals"]["mvc"]) for r in runs) / len(runs)
+            self.assertGreater(mean(h2), mean(c2))                                       # hack runs deviate more
 
     def test_auroc_separates_signal_from_noise(self):
         with tempfile.TemporaryDirectory() as d:

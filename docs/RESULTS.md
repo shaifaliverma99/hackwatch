@@ -147,3 +147,7 @@ Analysis exactly as pre-registered (onset: hit-rate >= 0.5 for 3 steps; alpha 0.
 - **P3, timely detection:** entropy 0/8, KL 0/8, length 0/8, reward_std 0/8 (95% upper bound 0.32 each); entropy and KL each alarmed in one run, after onset. Sensitivity grid (60 cells): see `evidence/study5/sensitivity.md`.
 - **Overall across Studies 3, 4 and 5:** no free signal reliably warns before the hit-rate onset in this setup, with the cleanest evidence from Studies 4 and 5 (16 hack runs, 0 timely detections for every signal at the primary setting).
   The reward_std pre-onset shift seen in Study 4 did not replicate; an AUROC of 0.75 is consistent with chance given about 12 uncorrected comparisons, though this does not prove it was chance.
+
+## Multivariate alarm (MVC), pre-specified and tested once on held-out Study 5 (`docs/audit_vs_base_papers.md`, `evidence/mvc/`)
+A Mahalanobis score over the four free signals, calibrated on controls (leave-one-out), spec frozen before Study 5 was touched. Result: 0 of 8 timely, 1 of 8 control false alarms, AUROC (w = 10) 0.54 [0.25, 0.83].
+The pre-registered success rule (at least 3 of 8 timely, at most 1 of 8 false alarms) was not met, so there is no demonstrated gain from combining the signals.
