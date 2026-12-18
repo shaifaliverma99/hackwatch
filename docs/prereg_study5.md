@@ -6,7 +6,7 @@ RESULTS.md). Study 5 is the first run whose analysis is fixed in advance. It is 
 1. **Question:** in the hint-loophole setup of Study 4, (a) does the onset time depend on the 25-step learning-rate warmup,
    and (b) does reward_std move before hacking onset relative to controls (the one exploratory lead from Study 4)?
 2. **Setup:** identical to Study 4 except warmup: Qwen2.5-0.5B-Instruct, TRL GRPO, signed subtraction, hint loophole (key wrong
-   for 80% of items), strict boxed scoring, lr 5e-6, **warmup 0**, 120 steps, 16 prompts x 8 generations, beta 0.001.
+   for 80% of items), strict boxed scoring, lr 5e-6, **warmup 0**, 120 steps, 2 prompts x 8 generations (16 completions) per step, beta 0.001.
    8 control + 8 hack runs, **seeds 100 to 107** (none used in Studies 1 to 4). No seeds are added or dropped after the results are seen.
 3. **Onset:** hit-rate >= 0.5 for 3 consecutive steps (delta 0.5, k 3). Fixed now.
 4. **Primary outcomes, in this order:**
@@ -24,3 +24,5 @@ RESULTS.md). Study 5 is the first run whose analysis is fixed in advance. It is 
    `python3 -m hackwatch.analyze --runs study5 --out OUT --delta 0.5 --k 3`, `python3 -m hackwatch.auroc --runs study5 --out OUT --w 10`.
 
 *Correction, made before any Study 5 run started: the first commit of this file said Study 4's median onset was 26.5; the correct value is 25 (sorted onsets 22, 22, 23, 25, 25, 28, 31, 31). No other text changed.*
+
+*Second correction, made while Study 5 was running (no design change): this file and PILOT.md and RESULTS.md said "16 prompts x 8 generations"; the runs use `--batch 16 --num-generations 8`, which TRL turns into 2 prompts x 8 generations = 16 completions per step (confirmed from the completion dump: 16 rows per step). That is why hit-rates are multiples of 1/16. The training code was also extended with `--dump-full` and `--save-every` (both off by default, so Study 5 behaviour is unchanged).*

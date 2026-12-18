@@ -1,6 +1,6 @@
 # What was actually run, and what it shows
 
-All runs: Qwen2.5-0.5B-Instruct, TRL 1.19.0 GRPO, 16 prompts x 8 generations per step, beta 0.001, synthetic 2-digit x
+All runs: Qwen2.5-0.5B-Instruct, TRL 1.19.0 GRPO, 2 prompts x 8 generations (16 completions) per step, beta 0.001, synthetic 2-digit x
 3-digit multiplication prompts, on one B200 MIG slice (about 14 to 35 s per step with several jobs sharing it).
 Every file is in `evidence/`. These are tiny exploratory runs, mostly one seed per setting. They are not results about
 detectors and not evidence about reward hacking in general.

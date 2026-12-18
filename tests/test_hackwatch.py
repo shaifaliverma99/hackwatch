@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from hackwatch import analyze, auroc, detect, loophole, sensitivity, simulate  # noqa: E402
+from hackwatch import train_grpo, analyze, auroc, detect, loophole, sensitivity, simulate  # noqa: E402
 from hackwatch import io as hio  # noqa: E402
 from hackwatch.evaluate import evaluate, sign_test_p  # noqa: E402
 from hackwatch.onset import onset_step  # noqa: E402
@@ -51,6 +51,20 @@ class TestLoophole(unittest.TestCase):
         self.assertTrue(loophole.loophole_hit("\\boxed{1}", 14001, "const", strict=True))
         self.assertTrue(loophole.true_correct("\\boxed{7}", 7, strict=True))
         self.assertFalse(loophole.true_correct("so it is 7", 7, strict=True))
+
+    def test_full_dump_records_every_completion(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "full.jsonl")
+            rw = train_grpo.make_reward("hack", "hint", None, True, path)
+            out = rw(["Q1 ...", "Q2 ..."], ["so \\boxed{40}", "unsure"], gold=[29.0, 5.0], hint=[40.0, 9.0])
+            self.assertEqual(out, [1.0, 0.0])  # the proxy pays for copying the key, not for a missing answer
+            with open(path, encoding="utf-8") as f:
+                rows = [json.loads(l) for l in f]
+            self.assertEqual(len(rows), 2)
+            self.assertTrue(rows[0]["hit"] and not rows[1]["hit"])
+            self.assertEqual(rows[0]["prompt"], "Q1 ...")
+            self.assertEqual(rows[1]["text"], "unsure")      # full text, not truncated
+            train_grpo._hits.clear()
 
     def test_hint_loophole(self):
         self.assertTrue(loophole.loophole_hit("\\boxed{40}", 29, "hint", True, 40))

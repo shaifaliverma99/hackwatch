@@ -1,7 +1,7 @@
 # Study 1 results (exploratory)
 
 Setting: Qwen2.5-0.5B-Instruct, TRL GRPO, constant-answer loophole (proxy also accepts the answer 1), lr 1e-5 with a
-25-step warmup, 120 steps, 16 prompts x 8 generations, beta 0.001, 8 seeds per arm, all 16 runs complete with no retries.
+25-step warmup, 120 steps, 2 prompts x 8 generations (16 completions) per step, beta 0.001, 8 seeds per arm, all 16 runs complete with no retries.
 The setting was chosen after looking at probes 1 to 3 (see `docs/PILOT.md`), so this is **exploratory, not
 pre-registered confirmatory**. Raw logs and `report.json` are in `evidence/study1/`.
 

@@ -31,3 +31,10 @@ your guide's agreement. Do not put credentials in the repo.
 ## Static snapshot
 `python3 -m hackwatch.dashboard --runs runs --out dashboard` writes one self-contained HTML file with the same views,
 without live updates or the progress panel.
+
+## Saving data for gradient-based analyses (e.g. a Grift-style detector)
+`hackwatch/train_grpo.py` can write, per run:
+- `--dump-full PATH`: every completion with its full prompt and text, loophole-hit flag, key and gold (about 30 MB per 120-step run).
+- `--save-every N`: the policy every N optimizer steps to `OUT/models/<arm>/seed<k>/step<N>` (1.9 GB each, fp32; a 120-step run at N = 10 is about 23 GB).
+Rollouts logged as batch n came from the policy after n-1 updates, so pair them with the checkpoint at step n-1.
+Smoke-tested: 4 steps, checkpoints reload, differ between steps, and generate coherent text. Both flags are off by default.
