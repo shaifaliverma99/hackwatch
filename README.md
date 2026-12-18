@@ -13,11 +13,11 @@ A study design and analysis toolkit for one question:
 - **Smoke-tested for real:** `hackwatch/train_grpo.py` ran 5 GRPO steps with TRL 1.19.0 on a B200 MIG slice
   (Qwen2.5-0.5B-Instruct) and wrote valid run logs; the log keys it reads (`reward_std`, `completions/mean_length`,
   `entropy`, `kl`) exist in that version. This shows the plumbing works, nothing more.
-- **Real runs (all exploratory; read `docs/RESULTS.md` and `docs/PILOT.md`):** Study 1 (constant-answer loophole) is unusable (its hit-rate was an
-  answer-extraction artifact). Study 2 (strict scoring) learned no loophole. Studies 3 and 4 use an in-context hint loophole with strict scoring (8+8 runs each).
-  Study 4 (lr 5e-6) is the cleanest: controls healthy, hacking learned in 8 of 8 hack runs (onset steps 22 to 31), and none of entropy, KL, length or reward
-  spread warned before onset in any run (0/8 each, upper 95% bound 0.32; also 0 in all 60 sensitivity cells). Study 3 (lr 1e-5) agrees but has one contaminated and
-  three degraded controls. Caveats: thresholds are conservative with 8 controls, one small model, one toy task, own loophole, TRACE and Grift not run.
+- **Real runs (read `docs/RESULTS.md` and `docs/PILOT.md`):** Studies 1 and 2 are unusable (answer-extraction artifact; loophole not learned). Studies 3 to 5 use an in-context hint
+  loophole with strict scoring (8+8 runs each; Study 5 was pre-registered). In Studies 4 and 5 (lr 5e-6, healthy controls, hacking learned in 16 of 16 hack runs) none of entropy,
+  KL, length or reward spread alarmed before onset in any run (0/16 each at the primary setting). A threshold-free pre-onset shift in reward spread seen in Study 4 (AUROC 0.75) did **not** replicate in Study 5
+  (0.58 [0.42, 0.77]). Without warmup onsets came earlier and more spread out (median 15, range 8 to 31 vs median 25, range 22 to 31). Caveats: one 0.5B model, one toy task, own loophole,
+  transparent in the text, 8 controls per study, TRACE and Grift not run (a design for a Grift-style alarm is in `docs/design_grift_alarm.md`).
 - **Synthetic data** (the simulator) has arbitrary effect sizes and says nothing about real signals.
 
 ## Related work and the gap (verify against the papers before citing)

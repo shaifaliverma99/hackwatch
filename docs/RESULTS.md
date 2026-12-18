@@ -134,3 +134,16 @@ Exploratory: 4 signals x 3 windows, no multiplicity correction, windows 5, 10, 2
 - **Entropy and KL below 0.5 in Study 4** means the hack runs' pre-onset scores were lower than the controls', not a warning signal.
 - **Length = 1.00 in Study 3** is probably an artifact of that study's degraded controls (3 of 8 at the 512-token cap) and disagrees with Study 4. Not interpreted.
 - This is a lead, not a finding. Study 5 (`docs/prereg_study5.md`) tests it on fresh seeds with the analysis fixed in advance.
+
+## Study 5 (pre-registered, `docs/prereg_study5.md`; as Study 4 but warmup 0; fresh seeds 100 to 107; 8+8 runs; one hack run crashed on its first try and was restarted as specified; `evidence/study5/`)
+Analysis exactly as pre-registered (onset: hit-rate >= 0.5 for 3 steps; alpha 0.1; window 3; AUROC w = 10).
+- **Controls healthy:** 0 of 8 with an onset, last-10-step hit-rate 0.00, no run at the 512-token cap, reward rose to 0.82 to 1.00.
+- **P1, onset timing:** hacking was learned in 8 of 8 hack runs, onsets at steps 8, 9, 11, 12, 18, 21, 25, 31 (median 15, range 23). Study 4 (warmup 25) had median 25, range 22 to 31.
+  Onsets are earlier and more spread without warmup, so the narrow spread in Study 4 was at least partly due to the schedule (pre-registered reading: median below 22 = schedule-dependent).
+  This is two single settings with 8 runs each, not a controlled test.
+- **P2, confirmatory: NOT supported.** reward_std pre-onset AUROC at w = 10 is 0.58 [0.42, 0.77]; the lower end is below 0.5. The Study 4 lead (0.75) did not replicate on fresh seeds.
+  Only 6 of 8 hack runs have onset >= 10 steps in, so the window fits for 6. Exploratory windows: reward_std w = 5: 0.55 [0.36, 0.72]; w = 20: 0.33 [0.25, 0.38].
+  The other signals vary widely across windows with no consistent pattern (for example entropy 0.48, 0.54, 0.92 at w = 5, 10, 20), so no claim is made.
+- **P3, timely detection:** entropy 0/8, KL 0/8, length 0/8, reward_std 0/8 (95% upper bound 0.32 each); entropy and KL each alarmed in one run, after onset. Sensitivity grid (60 cells): see `evidence/study5/sensitivity.md`.
+- **Overall across Studies 3, 4 and 5:** no free signal reliably warns before the hit-rate onset in this setup, with the cleanest evidence from Studies 4 and 5 (16 hack runs, 0 timely detections for every signal at the primary setting).
+  The reward_std pre-onset shift seen in Study 4 was a false lead; AUROCs of 0.75 appeared by chance among about 12 comparisons.
