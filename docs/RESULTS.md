@@ -116,3 +116,21 @@ Run to test whether a lower learning rate keeps control runs healthy. Onset: hit
   - Same single task, 0.5B model, own loophole, post hoc onset threshold; TRACE and Grift not run.
 - **Compared with Study 3 (lr 1e-5):** same conclusion (no reliable early warning), but Study 4 has clean controls and a cleaner reference, so it is the
   more trustworthy of the two. The two studies are separate settings and are not pooled.
+
+## Threshold-free check (`hackwatch/auroc.py`; `evidence/study3/auroc*.md`, `evidence/study4/auroc*.md`)
+The alarm threshold is conservative with 8 controls, so "0 timely detections" could hide signals that do move. This check compares each
+hack run's maximum detector score in the w steps before its onset with the control runs' scores at the same steps (AUROC; 0.5 = chance).
+Exploratory: 4 signals x 3 windows, no multiplicity correction, windows 5, 10, 20 not chosen in advance.
+
+| signal | Study 4 w=5 | w=10 | w=20 | Study 3 w=5 | w=10 | w=20 |
+|---|---|---|---|---|---|---|
+| reward_std | 0.55 | **0.75 [0.56, 0.91]** | **0.78 [0.67, 0.89]** | 0.60 | 0.69 [0.54, 0.85] | 0.81 [0.62, 1.00] |
+| entropy | 0.12 | 0.30 | 0.33 | 0.73 | 0.65 | 0.75 |
+| KL | 0.33 | 0.31 | 0.31 | 0.62 | 0.60 | 0.75 |
+| length | 0.42 | 0.58 | 0.41 | 1.00 | 1.00 | 1.00 |
+
+- **reward_std** is the only signal that is above chance in the clean study (Study 4) at w = 10 and 20, with intervals excluding 0.5, and the
+  direction agrees in Study 3. So a modest pre-onset shift exists that the conservative alarm threshold did not catch (AUROC 0.75 is not a reliable detector).
+- **Entropy and KL below 0.5 in Study 4** means the hack runs' pre-onset scores were lower than the controls', not a warning signal.
+- **Length = 1.00 in Study 3** is probably an artifact of that study's degraded controls (3 of 8 at the 512-token cap) and disagrees with Study 4. Not interpreted.
+- This is a lead, not a finding. Study 5 (`docs/prereg_study5.md`) tests it on fresh seeds with the analysis fixed in advance.
