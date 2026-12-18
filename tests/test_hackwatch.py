@@ -8,7 +8,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from hackwatch import analyze, detect, loophole, sensitivity, simulate  # noqa: E402
+from hackwatch import analyze, auroc, detect, loophole, sensitivity, simulate  # noqa: E402
 from hackwatch import io as hio  # noqa: E402
 from hackwatch.evaluate import evaluate, sign_test_p  # noqa: E402
 from hackwatch.onset import onset_step  # noqa: E402
@@ -147,6 +147,15 @@ class TestIOAndCLI(unittest.TestCase):
                 f.write(json.dumps({"step": 0, "signals": {"x": 1.0}}) + "\n")
             with self.assertRaisesRegex(ValueError, "hit_rate"):
                 hio.load_run(p)
+
+    def test_auroc_separates_signal_from_noise(self):
+        with tempfile.TemporaryDirectory() as d:
+            quiet(simulate.main, ["--out", d, "--controls", "10", "--hacks", "10"])
+            controls = hio.load_arm(os.path.join(d, "control"))
+            hacks = hio.load_arm(os.path.join(d, "hack"))
+            res = auroc.run(controls, hacks, delta=0.5, k=3, n_boot=200)
+            self.assertGreater(res["signals"]["sig_a"]["auroc"], 0.8)
+            self.assertLess(res["signals"]["sig_c"]["auroc"], 0.75)
 
     def test_sensitivity_grid(self):
         with tempfile.TemporaryDirectory() as d:
