@@ -146,4 +146,4 @@ Analysis exactly as pre-registered (onset: hit-rate >= 0.5 for 3 steps; alpha 0.
   The other signals vary widely across windows with no consistent pattern (for example entropy 0.48, 0.54, 0.92 at w = 5, 10, 20), so no claim is made.
 - **P3, timely detection:** entropy 0/8, KL 0/8, length 0/8, reward_std 0/8 (95% upper bound 0.32 each); entropy and KL each alarmed in one run, after onset. Sensitivity grid (60 cells): see `evidence/study5/sensitivity.md`.
 - **Overall across Studies 3, 4 and 5:** no free signal reliably warns before the hit-rate onset in this setup, with the cleanest evidence from Studies 4 and 5 (16 hack runs, 0 timely detections for every signal at the primary setting).
-  The reward_std pre-onset shift seen in Study 4 was a false lead; AUROCs of 0.75 appeared by chance among about 12 comparisons.
+  The reward_std pre-onset shift seen in Study 4 did not replicate; an AUROC of 0.75 is consistent with chance given about 12 uncorrected comparisons, though this does not prove it was chance.
